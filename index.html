@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROOFIX AI — Context War</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button id="menu" class="btn secondary" aria-label="Toggle menu">☰</button>
+    <div class="logo">🛡️ <span>PROOFIX</span> AI</div>
+    <div class="crumb" id="crumb">Dashboard</div>
+    <div class="status"><span class="dot" id="dot"></span><span id="apiStatus">Checking API…</span></div>
+  </header>
+
+  <nav class="side" id="side" aria-label="Main">
+    <button data-page="dashboard" class="active">Dashboard</button>
+    <button data-page="analyze">Analyze Case</button>
+    <button data-page="results">Results</button>
+    <button data-page="records">Documents</button>
+    <button data-page="tests">Test Center</button>
+    <a href="/docs.html">API Docs</a>
+  </nav>
+
+  <main>
+    <!-- Dashboard -->
+    <section class="page active" id="page-dashboard">
+      <div class="card hero">
+        <h1>Context <span>War</span></h1>
+        <p class="sub">Prove eligibility with the smallest set of records.</p>
+        <div class="row">
+          <button class="btn" data-go="analyze">New Analysis</button>
+          <button class="btn secondary" id="tryDemo">Try Demo (Nexa / Asha)</button>
+        </div>
+      </div>
+      <div class="grid g3" style="margin-bottom:24px">
+        <div class="card metric"><b>30</b><small>Records per case</small></div>
+        <div class="card metric"><b>5</b><small>Maximum evidence IDs</small></div>
+        <div class="card metric"><b>3</b><small>Possible decisions</small></div>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <h2>What the agent checks</h2>
+          <ul class="check">
+            <li>Final policy vs outdated draft</li>
+            <li>Official corrections and correction chains</li>
+            <li>Missing facts and conflicting records</li>
+            <li>Unofficial messages never override official records</li>
+            <li>Evidence limit: 1–5 distinct known IDs</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>How it works</h2>
+          <ol class="flow">
+            <li>Receive documents</li><li>Resolve authority</li><li>Check rules</li><li>Minimize evidence</li><li>Return JSON</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Analyze -->
+    <section class="page" id="page-analyze">
+      <h1>Analyze a Placement Case</h1>
+      <p class="sub">Paste the full packet as JSON, a JSON array of documents, or lines like <code>D1: text…</code>.</p>
+      <div class="grid g2">
+        <div class="card">
+          <label for="caseId">Case ID</label>
+          <input id="caseId" placeholder="C001" autocomplete="off">
+          <label for="question">Question</label>
+          <input id="question" placeholder="Is Asha eligible for the Nexa placement drive?" autocomplete="off">
+          <label for="docs">Documents (up to 30 records) — <span id="count">0 / 30 loaded</span></label>
+          <textarea id="docs" spellcheck="false" placeholder='[{"id":"D1","text":"Final policy: ..."}]'></textarea>
+          <div class="msg" id="inputMsg" role="status"></div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn secondary" id="validateBtn">Validate Input</button>
+            <button class="btn" id="analyzeBtn" style="flex:1">Analyze Case</button>
+          </div>
+          <ul class="steps hidden" id="steps" aria-live="polite">
+            <li>Reading records</li><li>Resolving policy</li><li>Checking conditions</li><li>Selecting evidence</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Checks performed</h2>
+          <ul class="check">
+            <li>Policy authority</li><li>Corrections</li><li>Eligibility conditions</li><li>Conflicts</li><li>Minimal evidence</li>
+          </ul>
+          <button class="btn secondary block" id="loadDemo" style="margin-top:14px">Load demo case</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section class="page" id="page-results">
+      <h1>Analysis Result</h1>
+      <div id="resultEmpty" class="card sub">No result yet. Run an analysis first.</div>
+      <div id="resultBody" class="hidden">
+        <div class="banner" id="banner"></div>
+        <h2>Minimal evidence — <span id="evCount"></span></h2>
+        <div class="ev" id="evCards"></div>
+        <details id="notUsed"><summary>Records not used</summary><div id="notUsedList" class="why" style="margin-top:8px"></div></details>
+        <h2>API response</h2>
+        <pre class="code" id="json"></pre>
+        <div class="row" style="margin-top:12px">
+          <button class="btn secondary" id="copyJson">Copy JSON</button>
+          <button class="btn" data-go="analyze">Analyze another case</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Records -->
+    <section class="page" id="page-records">
+      <h1>Documents</h1>
+      <p class="sub">Inspect how each record was classified. Run an analysis to populate this view.</p>
+      <div class="card">
+        <div class="row" style="margin-bottom:12px">
+          <input id="search" placeholder="Search records…" aria-label="Search records" style="flex:2;min-width:160px">
+          <select id="filter" aria-label="Filter by type" style="flex:1;min-width:140px">
+            <option value="">All types</option><option>POLICY</option><option>FACT</option><option>CORRECTION</option><option>UNOFFICIAL</option>
+          </select>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Category</th><th>Authority</th><th>Used as evidence</th><th>Preview</th></tr></thead><tbody id="recBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- Tests -->
+    <section class="page" id="page-tests">
+      <h1>Test Center</h1>
+      <p class="sub">Runs built-in edge cases against the live API.</p>
+      <div class="grid g3" style="margin-bottom:18px">
+        <div class="card metric"><b id="tTotal">0</b><small>Total</small></div>
+        <div class="card metric"><b id="tPass" class="pass">0</b><small>Passed</small></div>
+        <div class="card metric"><b id="tFail" class="fail">0</b><small>Failed</small></div>
+      </div>
+      <div class="card">
+        <button class="btn" id="runTests" style="margin-bottom:14px">Run all tests</button>
+        <div class="table-wrap"><table><thead><tr><th>Test</th><th>Expected</th><th>Actual</th><th>Evidence valid</th><th>Result</th></tr></thead><tbody id="testBody"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

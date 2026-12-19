@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROOFIX AI — API Docs</title>
+<link rel="stylesheet" href="/style.css">
+<style>.docs{display:grid;grid-template-columns:200px 1fr;gap:24px;max-width:1100px;margin:0 auto;padding:24px}.docs nav{position:sticky;top:20px;align-self:start;display:flex;flex-direction:column;gap:6px}.docs section{margin-bottom:28px}.docs nav a{color:var(--muted);text-decoration:none}.docs nav a:hover{color:var(--text)}.copy{float:right;margin:8px}@media(max-width:860px){.docs{grid-template-columns:1fr}.docs nav{position:static;flex-direction:row;flex-wrap:wrap}}</style>
+</head>
+<body>
+<header class="top" style="position:static"><div class="logo">🛡️ <span>PROOFIX</span> AI</div><div class="crumb">API Docs</div><a href="/">← Dashboard</a></header>
+<div class="docs">
+  <nav aria-label="Docs"><a href="#overview">Overview</a><a href="#request">Request</a><a href="#response">Response</a><a href="#decisions">Decisions</a><a href="#validation">Validation</a><a href="#examples">Examples</a></nav>
+  <div>
+    <section id="overview"><h1>POST /api/context-war</h1><p class="sub">Evidence-based student placement eligibility. Send a case packet, receive a decision and the smallest set of authoritative records that proves it.</p></section>
+    <section id="request"><h2>Request</h2>
+      <p>Content-Type: <code>application/json</code>. Each document needs a unique <code>id</code> and <code>text</code>. Optional metadata (<code>type</code>, <code>status</code>, <code>source</code>, <code>supersedes</code>, <code>date</code>…) helps classification.</p>
+      <pre class="code" id="req">{
+  "caseId": "C001",
+  "question": "Is Asha eligible for the Nexa placement drive?",
+  "documents": [
+    { "id": "D1", "text": "Final policy: CGPA must be at least 7.0 and active backlogs must be zero." },
+    { "id": "D2", "text": "Draft policy: CGPA must be at least 7.5." },
+    { "id": "D3", "text": "Asha's CGPA is 7.2." },
+    { "id": "D5", "text": "Asha has zero active backlogs." }
+  ]
+}</pre></section>
+    <section id="response"><h2>Response</h2>
+      <pre class="code" id="res">{
+  "decision": "eligible",
+  "evidence": ["D1", "D3", "D5"]
+}</pre>
+      <p class="why">Adding <code>?trace=1</code> to the URL also returns a <code>trace</code> object used by the dashboard. It is not part of the graded contract.</p></section>
+    <section id="decisions"><h2>Decisions</h2>
+      <table><tr><th>Decision</th><th>When</th></tr>
+      <tr><td><code>eligible</code></td><td>Every mandatory condition is proven by valid, authoritative records.</td></tr>
+      <tr><td><code>ineligible</code></td><td>One authoritative record proves a disqualifying condition (even if other facts are missing).</td></tr>
+      <tr><td><code>insufficient_info</code></td><td>Required evidence is missing, or equal-authority records conflict, or the policy cannot be interpreted reliably.</td></tr></table></section>
+    <section id="validation"><h2>Validation &amp; errors</h2>
+      <ul class="check"><li>evidence has 1–5 IDs, all distinct and present in the request</li><li>decision is one of the three allowed values</li><li><code>405</code> for non-POST methods (with <code>Allow: POST</code>)</li><li><code>400</code> <code>{"error":"Invalid request"}</code> for malformed bodies (empty/duplicate/missing IDs)</li></ul></section>
+    <section id="examples"><h2>Examples</h2>
+      <pre class="code">curl -X POST https://YOUR-DOMAIN.vercel.app/api/context-war \
+  -H "Content-Type: application/json" \
+  -d @examples/eligible.json</pre>
+      <p class="why">Also see <code>examples/ineligible.json</code>, <code>insufficient.json</code> and <code>conflict.json</code>.</p></section>
+  </div>
+</div>
+</body>
+</html>

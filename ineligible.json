@@ -1,0 +1,31 @@
+{
+  "caseId": "C002",
+  "question": "Is Asha eligible for the Nexa placement drive?",
+  "documents": [
+    {
+      "id": "D1",
+      "text": "Final policy for Nexa drive: CGPA must be at least 7.0 and active backlogs must be zero."
+    },
+    {
+      "id": "D2",
+      "text": "Draft policy for Nexa drive: CGPA must be at least 7.5."
+    },
+    {
+      "id": "D3",
+      "text": "Asha's CGPA is 6.8."
+    },
+    {
+      "id": "D4",
+      "type": "unofficial_message",
+      "text": "WhatsApp: I heard Asha has 3 active backlogs."
+    },
+    {
+      "id": "D5",
+      "text": "Asha has zero active backlogs."
+    },
+    {
+      "id": "D6",
+      "text": "Canteen menu for Monday."
+    }
+  ]
+}
